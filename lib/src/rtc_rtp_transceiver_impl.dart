@@ -75,7 +75,7 @@ class RTCRtpTransceiverWeb extends RTCRtpTransceiver {
       typeStringToRtpTransceiverDirection[_jsTransceiver.direction]!;
 
   @override
-  String get mid => _jsTransceiver.mid!;
+  String get mid => _jsTransceiver.mid ?? '';
 
   @override
   RTCRtpSender get sender =>
@@ -88,8 +88,19 @@ class RTCRtpTransceiverWeb extends RTCRtpTransceiver {
   bool get stoped =>
       _jsTransceiver.getProperty<JSBoolean>('stopped'.toJS).toDart;
 
+  static int _nextId = 0;
+  static final _idKey = '__flutterWebRTCTransceiverId'.toJS;
+
+  /// Kept on the JS transceiver itself, so every Dart object for it reports the same id for the
+  /// transceiver's whole life, before and after it has a mid.
   @override
-  String get transceiverId => mid;
+  String get transceiverId {
+    final id = _jsTransceiver.getProperty<JSString?>(_idKey);
+    if (id != null) return id.toDart;
+    final newId = 'transceiver_${_nextId++}';
+    _jsTransceiver.setProperty(_idKey, newId.toJS);
+    return newId;
+  }
 
   @override
   Future<void> setDirection(TransceiverDirection direction) async {
