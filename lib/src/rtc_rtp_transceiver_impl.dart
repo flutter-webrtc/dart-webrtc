@@ -8,6 +8,7 @@ import 'package:webrtc_interface/webrtc_interface.dart';
 import 'media_stream_impl.dart';
 import 'rtc_rtp_receiver_impl.dart';
 import 'rtc_rtp_sender_impl.dart';
+import 'utils.dart';
 
 List<RTCRtpEncoding> listToRtpEncodings(List<Map<String, dynamic>> list) {
   return list.map((e) => RTCRtpEncoding.fromMap(e)).toList();
@@ -88,7 +89,6 @@ class RTCRtpTransceiverWeb extends RTCRtpTransceiver {
   bool get stoped =>
       _jsTransceiver.getProperty<JSBoolean>('stopped'.toJS).toDart;
 
-  static int _nextId = 0;
   static final _idKey = '__flutterWebRTCTransceiverId'.toJS;
 
   /// Kept on the JS transceiver itself, so every Dart object for it reports the same id for the
@@ -97,7 +97,7 @@ class RTCRtpTransceiverWeb extends RTCRtpTransceiver {
   String get transceiverId {
     final id = _jsTransceiver.getProperty<JSString?>(_idKey);
     if (id != null) return id.toDart;
-    final newId = 'transceiver_${_nextId++}';
+    final newId = generateUuidV4();
     _jsTransceiver.setProperty(_idKey, newId.toJS);
     return newId;
   }
