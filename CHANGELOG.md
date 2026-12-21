@@ -1,6 +1,10 @@
 # Changelog
 
 --------------------------------------------
+[1.9.1] - 2026-12-21
+
+* fix: keep one stable UUID v4 `transceiverId` for each transceiver's whole life instead of returning `mid`, and return an empty string from `mid` before negotiation instead of throwing. Callers that need the mid should read `mid`.
+
 [1.9.0] - 2026-11-26
 
 * feat: report the selected candidate pair through RTCPeerConnection.onSelectedCandidatePairChanged.
