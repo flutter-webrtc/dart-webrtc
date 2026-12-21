@@ -28,7 +28,7 @@ String randomString(int length) {
   return buf.toString();
 }
 
-late final _secureRandom = Random.secure();
+final _secureRandom = Random.secure();
 
 String generateUuidV4() {
   final bytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));
