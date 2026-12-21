@@ -6,6 +6,10 @@ import 'dart:async';
 import 'package:dart_webrtc/dart_webrtc.dart';
 import 'package:test/test.dart';
 
+final _uuidV4 = RegExp(
+  r'^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+);
+
 void main() {
   test('a transceiver keeps one id for its whole life', () async {
     final pc = await createPeerConnection({});
@@ -18,7 +22,8 @@ void main() {
         init: RTCRtpTransceiverInit(direction: TransceiverDirection.SendOnly));
 
     expect(video.mid, isEmpty);
-    expect(audio.transceiverId, isNotEmpty);
+    expect(audio.transceiverId, matches(_uuidV4));
+    expect(video.transceiverId, matches(_uuidV4));
     expect(video.transceiverId, isNot(audio.transceiverId));
     expect((await pc.getTransceivers()).map((t) => t.transceiverId),
         [audio.transceiverId, video.transceiverId]);
@@ -48,6 +53,7 @@ void main() {
     await receiver.setRemoteDescription(await sender.createOffer());
     final remote = (await tracked.future).transceiver!;
 
+    expect(remote.transceiverId, matches(_uuidV4));
     expect((await receiver.getTransceivers()).map((t) => t.transceiverId),
         [remote.transceiverId]);
   });
