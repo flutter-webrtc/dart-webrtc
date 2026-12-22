@@ -20,7 +20,11 @@ class RTCRtpParametersWeb {
 
   static List<RTCHeaderExtension> headerExtensionsFromJsObject(
       web.RTCRtpParameters object) {
-    return object.headerExtensions.toDart.map((e) {
+    // Firefox leaves headerExtensions out for receivers.
+    final headerExtensions = object.hasProperty('headerExtensions'.toJS).toDart
+        ? object.headerExtensions.toDart
+        : <web.RTCRtpHeaderExtensionParameters>[];
+    return headerExtensions.map((e) {
       final map = (e as JSObject).dartify() as Map;
       if (map.containsKey('id')) {
         map['id'] = (map['id'] as num).toInt();
@@ -71,7 +75,8 @@ class RTCRtpEncodingWeb {
   static RTCRtpEncoding fromJsObject(web.RTCRtpEncodingParameters object) {
     return RTCRtpEncoding.fromMap({
       'rid': object.getProperty<JSString?>('rid'.toJS).dartify(),
-      'active': object.active,
+      // Chrome returns encodings for receivers too, but without 'active'.
+      'active': object.getProperty<JSBoolean?>('active'.toJS)?.toDart ?? true,
       'maxBitrate': object.getProperty<JSNumber?>('maxBitrate'.toJS)?.toDartInt,
       'maxFramerate':
           object.getProperty<JSNumber?>('maxFramerate'.toJS)?.toDartInt,
