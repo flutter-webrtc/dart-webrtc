@@ -19,6 +19,13 @@ var participantCryptors = <FrameCryptor>[];
 var participantDataCryptors = <E2EEDataPacketCryptor>[];
 var keyProviders = <String, KeyProvider>{};
 
+/// The script transformers in use, by track id. Until the page has connected a
+/// transformer to its sender or receiver, nothing else keeps it alive, and a
+/// busy page can take a while to do that. Holding the streams is not enough: if
+/// the transformer itself is garbage collected meanwhile, no frame ever gets
+/// here and the track stays silent.
+var scriptTransformers = <String, web.RTCRtpScriptTransformer>{};
+
 FrameCryptor getTrackCryptor(
     String participantIdentity, String trackId, KeyProvider keyProvider) {
   var cryptor =
@@ -116,6 +123,7 @@ void main() async {
       var cryptor =
           getTrackCryptor(participantId.toDart, trackId.toDart, keyProvider);
 
+      scriptTransformers[trackId.toDart] = transformer;
       cryptor.setupTransform(
           operation: msgType.toDart,
           readable: transformer.readable,
@@ -452,6 +460,7 @@ void main() async {
         {
           var trackId = msg['trackId'] as String;
           logger.config('Dispose for trackId $trackId');
+          scriptTransformers.remove(trackId);
           var cryptor =
               participantCryptors.firstWhereOrNull((c) => c.trackId == trackId);
           if (cryptor != null) {
